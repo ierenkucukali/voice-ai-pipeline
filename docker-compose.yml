@@ -1,0 +1,38 @@
+services:
+  voice-ai-pipeline:
+    build: .
+    image: voice-ai-pipeline:latest
+    container_name: voice-ai-pipeline
+    ports:
+      - "8000:8000"
+    environment:
+      # ── Required API keys (set in .env) ──────────────────────────────────
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}
+
+      # ── Model config ──────────────────────────────────────────────────────
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+      - ELEVENLABS_VOICE_ID=${ELEVENLABS_VOICE_ID:-21m00Tcm4TlvDq8ikWAM}
+      - ELEVENLABS_MODEL_ID=${ELEVENLABS_MODEL_ID:-eleven_turbo_v2_5}
+      - WHISPER_MODEL_SIZE=${WHISPER_MODEL_SIZE:-base}
+      - WHISPER_DEVICE=${WHISPER_DEVICE:-cpu}
+      - WHISPER_COMPUTE_TYPE=${WHISPER_COMPUTE_TYPE:-int8}
+
+      # ── Server config ─────────────────────────────────────────────────────
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=info
+    volumes:
+      # Persist Whisper model cache across restarts
+      - whisper-cache:/app/.cache
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+        "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s   # allow time for Whisper model download on first run
+
+volumes:
+  whisper-cache:

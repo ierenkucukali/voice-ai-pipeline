@@ -1,0 +1,3 @@
+# Place test .wav files here.
+# Example: record your voice at 16kHz mono and save as hello.wav
+# Then run: python scripts/test_client.py --file tests/fixtures/hello.wav

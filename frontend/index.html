@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice AI Pipeline Demo</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ── Header ────────────────────────────────────────────────── -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">◈</span>
+          <span class="logo-text">VoiceAI Pipeline</span>
+        </div>
+        <div class="pipeline-badge">
+          <span class="badge">Whisper</span>
+          <span class="arrow">→</span>
+          <span class="badge">GPT-4o</span>
+          <span class="arrow">→</span>
+          <span class="badge">ElevenLabs</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="connection-status" id="connection-status">
+          <span class="status-dot disconnected" id="status-dot"></span>
+          <span id="status-text">Disconnected</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Main content ──────────────────────────────────────────── -->
+    <main class="main">
+
+      <!-- Left panel: controls & visualizer -->
+      <section class="panel panel-left">
+
+        <div class="visualizer-container">
+          <canvas id="waveform-canvas" class="waveform-canvas"></canvas>
+          <div class="vad-indicator" id="vad-indicator">
+            <div class="vad-ring"></div>
+            <span class="vad-label" id="vad-label">IDLE</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="mic-btn" disabled>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            <span id="mic-btn-label">Connect</span>
+          </button>
+
+          <button class="btn btn-secondary" id="reset-btn" disabled>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 .49-4.65"/>
+            </svg>
+            Reset
+          </button>
+        </div>
+
+        <!-- Latency metrics panel -->
+        <div class="metrics-panel">
+          <div class="metrics-title">Pipeline Latency</div>
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <div class="metric-label">STT (Whisper)</div>
+              <div class="metric-value" id="metric-stt">—</div>
+              <div class="metric-unit">ms</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">LLM TTFT</div>
+              <div class="metric-value" id="metric-ttft">—</div>
+              <div class="metric-unit">ms</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">TTS TTFB</div>
+              <div class="metric-value" id="metric-ttfb">—</div>
+              <div class="metric-unit">ms</div>
+            </div>
+            <div class="metric-item highlight">
+              <div class="metric-label">E2E Latency</div>
+              <div class="metric-value" id="metric-e2e">—</div>
+              <div class="metric-unit">ms</div>
+            </div>
+          </div>
+          <div class="latency-bar-container" id="latency-bar-container" style="display:none">
+            <div class="latency-bar-label">Pipeline breakdown</div>
+            <div class="latency-bar">
+              <div class="latency-segment stt" id="bar-stt" title="STT"></div>
+              <div class="latency-segment ttft" id="bar-ttft" title="LLM TTFT"></div>
+              <div class="latency-segment ttfb" id="bar-ttfb" title="TTS TTFB"></div>
+            </div>
+            <div class="latency-bar-legend">
+              <span><i class="dot stt"></i>STT</span>
+              <span><i class="dot ttft"></i>LLM TTFT</span>
+              <span><i class="dot ttfb"></i>TTS TTFB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pipeline config -->
+        <div class="config-panel">
+          <div class="config-title">Configuration</div>
+          <div class="config-row">
+            <label>Voice ID</label>
+            <input type="text" id="cfg-voice-id" placeholder="ElevenLabs voice ID" />
+          </div>
+          <div class="config-row">
+            <label>Model</label>
+            <select id="cfg-model">
+              <option value="gpt-4o">gpt-4o</option>
+              <option value="gpt-4o-mini">gpt-4o-mini</option>
+              <option value="gpt-3.5-turbo">gpt-3.5-turbo</option>
+            </select>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right panel: transcript + response -->
+      <section class="panel panel-right">
+
+        <div class="conversation" id="conversation">
+          <div class="conversation-empty" id="conversation-empty">
+            <div class="empty-icon">◈</div>
+            <p>Connect and start speaking.</p>
+            <p class="empty-sub">Your transcript and AI response will appear here in real time.</p>
+          </div>
+        </div>
+
+        <!-- Live status bar -->
+        <div class="status-bar" id="status-bar">
+          <div class="status-bar-inner">
+            <span class="status-stage" id="stage-indicator">—</span>
+            <span class="status-tokens" id="token-counter"></span>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Audio playback element (hidden) -->
+  <audio id="audio-player" autoplay></audio>
+
+  <script src="/static/js/visualizer.js"></script>
+  <script src="/static/js/app.js" type="module"></script>
+</body>
+</html>
