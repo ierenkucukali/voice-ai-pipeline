@@ -49,6 +49,10 @@ class OpenAILLM:
 
     def build_client(self) -> None:
         """Initialise the AsyncOpenAI client (called once at startup)."""
+        if not self._settings.openai_api_key:
+            raise RuntimeError(
+                "OPENAI_API_KEY is not set. Add it to your .env file and restart."
+            )
         kwargs = {"api_key": self._settings.openai_api_key}
         if self._settings.openai_base_url:
             kwargs["base_url"] = self._settings.openai_base_url

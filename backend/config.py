@@ -19,12 +19,12 @@ class Settings(BaseSettings):
     )
 
     # ── OpenAI ────────────────────────────────────────────────────────────
-    openai_api_key: str = Field(..., description="OpenAI API key")
+    openai_api_key: Optional[str] = Field(None, description="OpenAI API key")
     openai_model: str = Field("gpt-4o", description="Chat completion model")
     openai_base_url: Optional[str] = Field(None, description="Custom base URL (e.g. Azure OpenAI)")
 
     # ── ElevenLabs ────────────────────────────────────────────────────────
-    elevenlabs_api_key: str = Field(..., description="ElevenLabs API key")
+    elevenlabs_api_key: Optional[str] = Field(None, description="ElevenLabs API key")
     elevenlabs_voice_id: str = Field(
         "21m00Tcm4TlvDq8ikWAM",
         description="ElevenLabs voice ID (default: Rachel)",

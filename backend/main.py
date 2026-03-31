@@ -64,7 +64,14 @@ async def lifespan(app: FastAPI):
         llm=settings.openai_model,
         tts=settings.elevenlabs_model_id,
     )
-    await orchestrator.startup()
+    if settings.openai_api_key and settings.elevenlabs_api_key:
+        await orchestrator.startup()
+    else:
+        log.warning(
+            "api_keys_missing",
+            message="OPENAI_API_KEY or ELEVENLABS_API_KEY not set — pipeline disabled. "
+                    "Set them in .env and restart.",
+        )
     log.info("server_ready", host=settings.host, port=settings.port)
     yield
     log.info("shutdown")
