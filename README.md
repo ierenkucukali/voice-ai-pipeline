@@ -98,6 +98,69 @@ Benchmarked on Apple M2 Pro (CPU-only, `base` Whisper model):
 | **Audio capture** | [AudioWorklet](https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet) | Real-time thread, no GC pauses (vs deprecated ScriptProcessorNode) |
 | **Config** | pydantic-settings | Type-safe, validates env vars at startup |
 | **Logging** | structlog | Structured JSON logs, easy parsing in prod |
+| **Observability** | OpenTelemetry + Prometheus | Distributed tracing, production metrics |
+| **CI/CD** | GitHub Actions | Automated tests, benchmarks, Docker builds |
+
+---
+
+## 📚 Production Documentation
+
+This project includes comprehensive production-grade documentation:
+
+### 1. **[PROMPTS.md](./PROMPTS.md)** — Prompt Engineering & Versioning
+- System prompts for 4 use cases: Customer Support, Technical Mentor, Research Assistant, General Assistant
+- Few-shot examples for each persona
+- Prompt versioning strategy (semantic versioning)
+- A/B testing framework for prompt evaluation
+- Integration guide with pipeline configuration
+
+### 2. **[OBSERVABILITY.md](./OBSERVABILITY.md)** — Production Monitoring
+- OpenTelemetry instrumentation guide (distributed tracing + metrics)
+- Prometheus metrics export at `/metrics` endpoint
+- Per-component latency tracking (STT, LLM TTFT, TTS TTFB, E2E)
+- Grafana dashboard recommendations
+- Jaeger distributed tracing setup
+- Production alerts and best practices
+- Privacy & security considerations
+
+### 3. **[PERFORMANCE.md](./PERFORMANCE.md)** — Detailed Performance Analysis
+- Executive summary with key metrics (P50/P90/P95 latencies)
+- Latency breakdown: Sequential vs. pipeline architecture
+- Memory profiling: Idle (450 MB) → Active (1.2 GB for 6 sessions)
+- CPU profiling and hotspot analysis
+- Bottleneck analysis and optimization opportunities
+- Hardware requirements (minimum, recommended, scaling out)
+- Optimization decisions with trade-offs explained
+- Cost analysis ($0.005 per request, $450-1150/month at scale)
+- Benchmarking methodology and percentile explanation
+- Cold start vs. warm start analysis
+- Production readiness checklist
+
+### 4. **[WEEK1_SUMMARY.md](./WEEK1_SUMMARY.md)** — Quick Implementation Overview
+- Complete recap of Week 1 implementations
+- Portfolio impact analysis
+- Interview talking points
+- What recruiters see when visiting your repo
+
+---
+
+## 🔄 CI/CD & Automation
+
+Fully automated with GitHub Actions:
+
+- **[tests.yml](./.github/workflows/tests.yml)** — Unit tests on Python 3.11/3.12, linting, coverage
+- **[benchmark.yml](./.github/workflows/benchmark.yml)** — Automated benchmarks with performance regression detection
+- **[docker.yml](./.github/workflows/docker.yml)** — Multi-platform Docker builds and GHCR push
+
+Run locally:
+```bash
+make test              # Run test suite with coverage
+make benchmark         # Run latency benchmarks (30 runs)
+make lint              # Check code quality with ruff
+make docker-build      # Build Docker image
+```
+
+---
 
 ## Project Structure
 
